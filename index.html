@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NayBook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff0f6;color:#333}
+header{background:#e84393;color:white;padding:18px;font-size:25px;font-weight:bold}
+main{max-width:600px;margin:auto;padding:15px}
+.card{background:white;padding:16px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
+input,textarea{width:100%;padding:13px;border:1px solid #f3b6d0;border-radius:10px;margin:7px 0;font-size:16px}
+button{background:#e84393;color:white;border:0;padding:11px 18px;border-radius:10px;font-size:15px;cursor:pointer}
+.post{white-space:pre-wrap;overflow-wrap:anywhere}
+.small{color:#888;font-size:12px}
+</style>
+</head>
+<body>
+<header>🌸 NayBook</header>
+<main>
+<div class="card">
+<h3>မင်္ဂလာပါ 👋</h3>
+<p>NayBook Social Network မှ ကြိုဆိုပါတယ်။</p>
+</div>
+<div class="card">
+<h3>📝 ပို့စ်အသစ်တင်ရန်</h3>
+<textarea id="message" rows="3" placeholder="သင့်ရဲ့အတွေးအမြင်ကို မျှဝေပါ..."></textarea>
+<button onclick="addPost()">တင်မည်</button>
+</div>
+<h3>🏠 ပင်မစာမျက်နှာ</h3>
+<div id="posts"></div>
+</main>
+<script>
+let posts=JSON.parse(localStorage.getItem("naybook_posts")||"[]");
+function showPosts(){
+document.getElementById("posts").innerHTML=posts.map((p,i)=>`
+<div class="card">
+<strong>🌸 NayBook User</strong>
+<p class="post"></p>
+<button onclick="likePost(${i})">❤️ ${p.likes}</button>
+</div>`).join("");
+document.querySelectorAll(".post").forEach((el,i)=>el.textContent=posts[i].text);
+}
+function addPost(){
+let input=document.getElementById("message");
+if(!input.value.trim())return;
+posts.unshift({text:input.value,likes:0});
+localStorage.setItem("naybook_posts",JSON.stringify(posts));
+input.value="";
+showPosts();
+}
+function likePost(i){
+posts[i].likes++;
+localStorage.setItem("naybook_posts",JSON.stringify(posts));
+showPosts();
+}
+showPosts();
+</script>
+</body>
+</html>
