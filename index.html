@@ -7,54 +7,72 @@
 <title>NayBook</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff0f6;color:#333}
-header{background:#e84393;color:white;padding:18px;font-size:25px;font-weight:bold}
+body{margin:0;background:#fff5fb;color:#333;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#7928ca,#e84393);color:white;padding:20px;font-size:27px;font-weight:bold;text-align:center}
 main{max-width:600px;margin:auto;padding:15px}
-.card{background:white;padding:16px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
-input,textarea{width:100%;padding:13px;border:1px solid #f3b6d0;border-radius:10px;margin:7px 0;font-size:16px}
-button{background:#e84393;color:white;border:0;padding:11px 18px;border-radius:10px;font-size:15px;cursor:pointer}
-.post{white-space:pre-wrap;overflow-wrap:anywhere}
-.small{color:#888;font-size:12px}
+.card{background:white;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 2px 12px #ddd}
+h2{color:#a52caa}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:8px 0;font-size:16px}
+button{background:linear-gradient(120deg,#7928ca,#e84393);color:white;border:0;padding:12px 18px;border-radius:10px;font-size:15px;cursor:pointer}
+.post{border-bottom:1px solid #eee;padding:12px 0;overflow-wrap:anywhere}
+small{color:#888}
 </style>
 </head>
 <body>
-<header>🌸 NayBook</header>
+<header>💜 NayBook 🩷</header>
 <main>
 <div class="card">
-<h3>မင်္ဂလာပါ 👋</h3>
+<h2>မင်္ဂလာပါ 👋</h2>
 <p>NayBook Social Network မှ ကြိုဆိုပါတယ်။</p>
+<input id="name" placeholder="သင့်နာမည်">
+<input id="email" type="email" placeholder="Gmail လိပ်စာ">
+<button onclick="login()">ဝင်ရောက်ရန်</button>
+<p id="status"></p>
 </div>
+
 <div class="card">
-<h3>📝 ပို့စ်အသစ်တင်ရန်</h3>
-<textarea id="message" rows="3" placeholder="သင့်ရဲ့အတွေးအမြင်ကို မျှဝေပါ..."></textarea>
-<button onclick="addPost()">တင်မည်</button>
+<h2>📝 Post တင်ရန်</h2>
+<textarea id="message" rows="3" placeholder="သင့်အတွေးအမြင်များ ရေးသားပါ..."></textarea>
+<button onclick="addPost()">Post တင်မည်</button>
 </div>
-<h3>🏠 ပင်မစာမျက်နှာ</h3>
+
+<div class="card">
+<h2>🌸 News Feed</h2>
 <div id="posts"></div>
+</div>
 </main>
 <script>
+let user=localStorage.getItem("naybook_user")||"";
 let posts=JSON.parse(localStorage.getItem("naybook_posts")||"[]");
-function showPosts(){
-document.getElementById("posts").innerHTML=posts.map((p,i)=>`
-<div class="card">
-<strong>🌸 NayBook User</strong>
-<p class="post"></p>
-<button onclick="likePost(${i})">❤️ ${p.likes}</button>
-</div>`).join("");
-document.querySelectorAll(".post").forEach((el,i)=>el.textContent=posts[i].text);
+
+function login(){
+let name=document.getElementById("name").value.trim();
+let email=document.getElementById("email").value.trim();
+if(!name||!email||!email.includes("@")){
+alert("နာမည်နဲ့ Gmail မှန်မှန်ထည့်ပါ");return;
+}
+user=name;
+localStorage.setItem("naybook_user",user);
+document.getElementById("status").innerText="မင်္ဂလာပါ "+user;
 }
 function addPost(){
-let input=document.getElementById("message");
-if(!input.value.trim())return;
-posts.unshift({text:input.value,likes:0});
+if(!user){alert("အရင်ဝင်ရောက်ပါ");return;}
+let msg=document.getElementById("message").value.trim();
+if(!msg)return;
+posts.unshift({name:user,text:msg,likes:0});
 localStorage.setItem("naybook_posts",JSON.stringify(posts));
-input.value="";
+document.getElementById("message").value="";
 showPosts();
 }
-function likePost(i){
+function like(i){
 posts[i].likes++;
 localStorage.setItem("naybook_posts",JSON.stringify(posts));
 showPosts();
+}
+function showPosts(){
+document.getElementById("posts").innerHTML=posts.map((p,i)=>
+`<div class="post"><b>👤 ${p.name}</b><p>${p.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</p><button onclick="like(${i})">❤️ Like ${p.likes}</button></div>`
+).join("");
 }
 showPosts();
 </script>
